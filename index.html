@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mint Calendar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --baby-pink: #FFD6E0;
+            --pink-light: #ffc0cb;
+            --pink-dark: #FFAEC0;
+            --pink-darker: #FF8A9B;
+            --pink-darkest: #e67284;
+            --cream: #FFF8E7;
+            --text-color: #5D5D5D;
+            --header-color: #FF8A9B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Source Sans Pro', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--baby-pink);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 600;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            background: linear-gradient(120deg, var(--baby-pink), var(--pink-light));
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            color: var(--text-color);
+            font-weight: 600;
+            font-family: 'Playfair Display', Georgia, serif;
+            letter-spacing: 0.5px;
+        }
+
+        .logo i {
+            color: var(--header-color);
+            font-size: 24px;
+        }
+
+        .avatar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--baby-pink), var(--pink-light));
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--pink-dark);
+            cursor: pointer;
+        }
+
+        .avatar-icon-face {
+            width: 60%;
+            height: 40%;
+            background: #FFE0C8;
+            border-radius: 50%;
+            position: absolute;
+            top: 30%;
+            left: 20%;
+        }
+
+        .avatar-icon-eyes {
+            position: absolute;
+            top: 45%;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .avatar-icon-eye {
+            width: 8px;
+            height: 8px;
+            background: #5D5D5D;
+            border-radius: 50%;
+        }
+
+        .avatar-icon-hair {
+            width: 80%;
+            height: 40%;
+            background: var(--pink-darker);
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            top: 15%;
+            left: 10%;
+        }
+
+        .avatar-icon-smile {
+            position: absolute;
+            top: 60%;
+            left: 35%;
+            width: 30%;
+            height: 10%;
+            background: #FF8A9B;
+            border-radius: 0 0 10px 10px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 15px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: white;
+            color: var(--header-color);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.1);
+            z-index: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            top: 100%;
+            left: 0;
+            margin-top: 5px;
+        }
+
+        .dropdown-content a {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--baby-pink);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                gap: 10px;
+            }
+            
+            nav a {
+                padding: 6px 10px;
+                font-size: 14px;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--pink-dark);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .calendar {
+            grid-column: 1 / -1;
+        }
+
+        .days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            height: 100px;
+            background: var(--baby-pink);
+            border-radius: 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: var(--pink-dark);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .day-number {
+            font-weight: 600;
+        }
+
+        .current-day {
+            background: linear-gradient(135deg, var(--pink-dark), var(--pink-darker));
+            color: white;
+        }
+
+        .other-month {
+            opacity: 0.4;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--baby-pink);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .task-checkbox {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--pink-darker);
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .task-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--pink-darker);
+        }
+
+        .mood-tracker {
+            margin: 20px 0;
+        }
+
+        .mood-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mood-bar {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: var(--baby-pink);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mood-bar:hover {
+            background: var(--pink-dark);
+        }
+
+        .mood-bar.active {
+            background: var(--pink-darker);
+            color: white;
+        }
+
+        .mood-icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .journal-prompt {
+            background: var(--pink-dark);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-style: italic;
+            color: white;
+        }
+
+        .outfit-planner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .outfit-item {
+            background: var(--baby-pink);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .outfit-item:hover {
+            background: var(--pink-dark);
+        }
+
+        .outfit-item i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            color: var(--header-color);
+        }
+
+        .outfit-categories {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .outfit-category {
+            background: var(--baby-pink);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .outfit-category.active {
+            background: var(--pink-darker);
+            color: white;
+        }
+
+        .add-item-btn {
+            background: var(--pink-dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .avatar-builder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .avatar {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--baby-pink), var(--pink-light));
+            border-radius: 50%;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-face {
+            width: 60%;
+            height: 40%;
+            background: #FFE0C8;
+            border-radius: 50%;
+            position: absolute;
+            top: 30%;
+            left: 20%;
+        }
+
+        .avatar-eyes {
+            position: absolute;
+            top: 45%;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .eye {
+            width: 15px;
+            height: 15px;
+            background: #5D5D5D;
+            border-radius: 50%;
+        }
+
+        .avatar-hair {
+            width: 80%;
+            height: 40%;
+            background: var(--pink-darker);
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            top: 15%;
+            left: 10%;
+        }
+
+        .avatar-smile {
+            position: absolute;
+            top: 60%;
+            left: 35%;
+            width: 30%;
+            height: 10%;
+            background: #FF8A9B;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .customization-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .option.active {
+            border-color: var(--pink-darker);
+        }
+
+        .pink-option { background: #FFD6E0; }
+        .pinkdark-option { background: #FFAEC0; }
+        .pinkdarker-option { background: #FF8A9B; }
+        .blonde-option { background: #FAF0BE; }
+        .brown-option { background: #8B4513; }
+        .black-option { background: #000000; }
+        .ginger-option { background: #FF7F50; }
+        .lightpink-option { background: #FFB6C1; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: var(--baby-pink);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: var(--pink-dark);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--header-color);
+            margin: 10px 0;
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--pink-dark), var(--pink-darker));
+            border: none;
+            padding: 12px 20px;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Source Sans Pro', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--pink-darker);
+            color: var(--pink-darker);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0;
+            color: gold;
+            pointer-events: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--pink-dark);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--pink-dark);
+            border-radius: 15px;
+            font-size: 16px;
+            font-family: 'Source Sans Pro', sans-serif;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .outfit-preview {
+            width: 100%;
+            height: 200px;
+            background-color: var(--baby-pink);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .outfit-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: var(--pink-dark);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            font-family: 'Source Sans Pro', sans-serif;
+        }
+
+        .upload-btn i {
+            margin-right: 8px;
+        }
+
+        .day-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .has-event {
+            background-color: var(--pink-light);
+        }
+
+        .has-task {
+            background-color: var(--pink-darker);
+        }
+
+        .has-outfit {
+            background-color: var(--pink-dark);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--pink-darker);
+            opacity: 0.7;
+            animation: confetti-fall 5s ease-in-out forwards;
+            z-index: 1001;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        @keyframes sparkleAnimation {
+            0% { transform: translate(0, 0) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+        }
+
+        .chart-container {
+            height: 200px;
+            margin: 20px 0;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+        }
+
+        .chart-bar {
+            width: 30px;
+            background: var(--pink-dark);
+            margin: 0 5px;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-field {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .profile-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .profile-field input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--pink-dark);
+            border-radius: 10px;
+        }
+
+        .clothing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .clothing-item {
+            background: var(--baby-pink);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .clothing-item:hover {
+            background: var(--pink-dark);
+        }
+
+        .delete-item {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--pink-darker);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .study-timer {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--pink-darker);
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .upcoming-events {
+            margin-top: 20px;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .event-item {
+            background: var(--baby-pink);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .event-date {
+            font-weight: bold;
+            color: var(--pink-darker);
+        }
+
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .journal-entries {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .journal-entry {
+            background: var(--baby-pink);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .journal-date {
+            font-weight: bold;
+            color: var(--pink-darker);
+            margin-bottom: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-color);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: var(--pink-dark);
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>Mint Calendar</h1>
+                <div class="avatar-icon" id="header-avatar">
+                    <div class="avatar-icon-hair"></div>
+                    <div class="avatar-icon-face"></div>
+                    <div class="avatar-icon-eyes">
+                        <div class="avatar-icon-eye"></div>
+                        <div class="avatar-icon-eye"></div>
+                    </div>
+                    <div class="avatar-icon-smile"></div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" onclick="switchView('dashboard')">Dashboard</a></li>
+                    <li class="dropdown">
+                        <a href="#" onclick="switchView('calendar')">Calendar</a>
+                        <div class="dropdown-content">
+                            <a href="#" onclick="switchView('tasks')">Tasks</a>
+                            <a href="#" onclick="switchView('events')">Events</a>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" onclick="switchView('tracker')">Study</a>
+                        <div class="dropdown-content">
+                            <a href="#" onclick="switchView('tracker')">Tracker</a>
+                            <a href="#" onclick="switchView('journal')">Journal</a>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" onclick="switchView('myinfo')">Profile</a>
+                        <div class="dropdown-content">
+                            <a href="#" onclick="switchView('myinfo')">My Info</a>
+                            <a href="#" onclick="switchView('outfits')">Outfits</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Dashboard View -->
+        <div class="view active" id="dashboard">
+            <div class="main-content">
+                <div class="card calendar">
+                    <div class="card-header">
+                        <h2 class="card-title" id="current-month">January 2025</h2>
+                        <div class="controls">
+                            <button class="btn" id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                            <button class="btn" id="next-month"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="days-header">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-days">
+                        <!-- Calendar days will be generated here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Today's Tasks</h2>
+                        <button class="btn" onclick="openTaskModal()"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    <div class="task-list" id="task-list">
+                        <!-- Tasks will be generated here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">How are you feeling today?</h2>
+                    </div>
+                    <div class="mood-tracker">
+                        <div class="mood-bars">
+                            <div class="mood-bar" data-mood="happy" onclick="selectMood('happy', this)">
+                                <span class="mood-icon"><i class="fas fa-smile"></i></span>
+                                <span>Happy & excited</span>
+                            </div>
+                            <div class="mood-bar" data-mood="calm" onclick="selectMood('calm', this)">
+                                <span class="mood-icon"><i class="fas fa-cloud-sun"></i></span>
+                                <span>Calm & relaxed</span>
+                            </div>
+                            <div class="mood-bar" data-mood="tired" onclick="selectMood('tired', this)">
+                                <span class="mood-icon"><i class="fas fa-bed"></i></span>
+                                <span>Tired & sleepy</span>
+                            </div>
+                            <div class="mood-bar" data-mood="stressed" onclick="selectMood('stressed', this)">
+                                <span class="mood-icon"><i class="fas fa-tired"></i></span>
+                                <span>Stressed & anxious</span>
+                            </div>
+                            <div class="mood-bar" data-mood="sad" onclick="selectMood('sad', this)">
+                                <span class="mood-icon"><i class="fas fa-sad-tear"></i></span>
+                                <span>Sad & down</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="journal-prompt">
+                        <p id="daily-prompt">What's one thing that made you smile today?</p>
+                    </div>
+                    <textarea placeholder="Write your thoughts here..." id="journal-entry" style="width: 100%; height: 100px; padding: 10px; border-radius: 15px; border: 2px solid var(--pink-dark);"></textarea>
+                    <button class="btn" style="margin-top: 10px; width: 100%;" onclick="saveJournalEntry()">Save Entry</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Today's Outfit</h2>
+                        <button class="btn" onclick="openOutfitModal()"><i class="fas fa-tshirt"></i> Plan</button>
+                    </div>
+                    <div class="outfit-preview" id="outfit-preview" onclick="openOutfitModal()">
+                        <img id="outfit-image" src="" alt="Today's outfit" style="display: none;">
+                        <p id="no-outfit-message">No outfit planned for today</p>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <p id="outfit-caption"><i>"No outfit planned"</i></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Your Stats</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item" onclick="switchView('tracker')">
+                            <p>Study Hours This Week</p>
+                            <div class="stat-value" id="study-hours">0</div>
+                            <small id="study-comparison">No data from last week</small>
+                        </div>
+                        <div class="stat-item" onclick="switchView('outfits')">
+                            <p>Most Worn Color</p>
+                            <div class="stat-value" id="most-worn-color">-</div>
+                            <small id="color-percentage">No data available</small>
+                        </div>
+                        <div class="stat-item" onclick="switchView('dashboard')">
+                            <p>Average Mood</p>
+                            <div class="stat-value" id="average-mood">-</div>
+                            <small id="mood-context">No data available</small>
+                        </div>
+                        <div class="stat-item" onclick="switchView('outfits')">
+                            <p>Productive Outfit</p>
+                            <div class="stat-value" id="productive-outfit">-</div>
+                            <small id="outfit-context">No data available</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="view" id="calendar">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title" id="calendar-view-month">January 2025</h2>
+                    <div class="controls">
+                        <button class="btn" id="calendar-prev-month"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn" id="calendar-next-month"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="days-header">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendar-view-days">
+                    <!-- Calendar days will be generated here -->
+                </div>
+                
+                <div class="upcoming-events">
+                    <h3>Upcoming Events</h3>
+                    <div class="event-list" id="upcoming-events-list">
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-plus"></i>
+                            <p>No upcoming events</p>
+                            <button class="btn" onclick="switchView('events')">View All Events</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks View -->
+        <div class="view" id="tasks">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Upcoming Tasks</h2>
+                    <button class="btn" onclick="openTaskModal()"><i class="fas fa-plus"></i> Add Task</button>
+                </div>
+                <div id="upcoming-tasks-list">
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <p>No upcoming tasks</p>
+                        <button class="btn" onclick="openTaskModal()">Add Your First Task</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events View -->
+        <div class="view" id="events">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Upcoming Events</h2>
+                    <button class="btn" onclick="openEventModal()"><i class="fas fa-plus"></i> Add Event</button>
+                </div>
+                <div class="event-list" id="all-events-list">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>No events scheduled</p>
+                        <button class="btn" onclick="openEventModal()">Add Your First Event</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracker View -->
+        <div class="view" id="tracker">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Study Tracker</h2>
+                </div>
+                <div class="study-timer">
+                    <h3>Study Timer</h3>
+                    <div class="timer-display" id="timer">25:00</div>
+                    <div class="timer-controls">
+                        <button class="btn" id="start-timer">Start</button>
+                        <button class="btn" id="pause-timer">Pause</button>
+                        <button class="btn" id="reset-timer">Reset</button>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <label for="study-subject">Subject:</label>
+                        <input type="text" id="study-subject" placeholder="What are you studying?">
+                    </div>
+                    <button class="btn" style="margin-top: 10px;" onclick="logStudySession()">Log Study Session</button>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>Study Sessions</h3>
+                    <div id="study-sessions">
+                        <div class="empty-state">
+                            <i class="fas fa-book"></i>
+                            <p>No study sessions recorded yet</p>
+                            <p>Start the timer to begin tracking your study time</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal View -->
+        <div class="view" id="journal">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Journal Entries</h2>
+                </div>
+                <div class="journal-prompt">
+                    <p id="journal-prompt">What's on your mind today?</p>
+                </div>
+                <textarea placeholder="Write your thoughts here..." id="journal-entry-full" style="width: 100%; height: 100px; padding: 10px; border-radius: 15px; border: 2px solid var(--pink-dark);"></textarea>
+                <button class="btn" style="margin-top: 10px; width: 100%;" onclick="saveJournalEntryFull()">Save Entry</button>
+                
+                <div class="journal-entries" id="journal-entries-list">
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <p>No journal entries yet</p>
+                        <p>Write your first entry above</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Info View -->
+        <div class="view" id="myinfo">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Information</h2>
+                </div>
+                <div class="profile-section">
+                    <div class="avatar-builder">
+                        <div class="avatar" id="user-avatar">
+                            <div class="avatar-hair" id="avatar-hair"></div>
+                            <div class="avatar-face"></div>
+                            <div class="avatar-eyes">
+                                <div class="eye"></div>
+                                <div class="eye"></div>
+                            </div>
+                            <div class="avatar-smile"></div>
+                        </div>
+                        <h4>Customize Your Look</h4>
+                        <div class="customization-options">
+                            <div class="option pink-option active" data-option="hair" data-color="pink" onclick="changeHairColor('pink')"></div>
+                            <div class="option pinkdark-option" data-option="hair" data-color="pinkdark" onclick="changeHairColor('pinkdark')"></div>
+                            <div class="option pinkdarker-option" data-option="hair" data-color="pinkdarker" onclick="changeHairColor('pinkdarker')"></div>
+                            <div class="option lightpink-option" data-option="hair" data-color="lightpink" onclick="changeHairColor('lightpink')"></div>
+                            <div class="option blonde-option" data-option="hair" data-color="blonde" onclick="changeHairColor('blonde')"></div>
+                            <div class="option brown-option" data-option="hair" data-color="brown" onclick="changeHairColor('brown')"></div>
+                            <div class="option black-option" data-option="hair" data-color="black" onclick="changeHairColor('black')"></div>
+                            <div class="option ginger-option" data-option="hair" data-color="ginger" onclick="changeHairColor('ginger')"></div>
+                        </div>
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-name">Name</label>
+                        <input type="text" id="profile-name" placeholder="Your name">
+                    </div>
+                    <div class="profile-field">
+                        <label for="profile-birthday">Birthday</label>
+                        <input type="date" id="profile-birthday">
+                    </div>
+                    <button class="btn" onclick="saveProfile()">Save Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outfits View -->
+        <div class="view" id="outfits">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Outfits</h2>
+                    <button class="btn" onclick="openOutfitModal()"><i class="fas fa-plus"></i> Add Outfit</button>
+                </div>
+                <div class="outfit-categories">
+                    <div class="outfit-category active" data-category="all" onclick="changeOutfitCategory('all')">All Items</div>
+                    <div class="outfit-category" data-category="tops" onclick="changeOutfitCategory('tops')">Tops</div>
+                    <div class="outfit-category" data-category="bottoms" onclick="changeOutfitCategory('bottoms')">Bottoms</div>
+                    <div class="outfit-category" data-category="shoes" onclick="changeOutfitCategory('shoes')">Shoes</div>
+                    <div class="outfit-category" data-category="accessories" onclick="changeOutfitCategory('accessories')">Accessories</div>
+                    <div class="outfit-category" data-category="jewelry" onclick="changeOutfitCategory('jewelry')">Jewelry</div>
+                    <div class="outfit-category" data-category="outfits" onclick="changeOutfitCategory('outfits')">Saved Outfits</div>
+                </div>
+                <button class="add-item-btn" onclick="openAddItemModal()">
+                    <i class="fas fa-plus"></i> Add New Item
+                </button>
+                <div class="clothing-grid" id="clothing-items">
+                    <div class="empty-state">
+                        <i class="fas fa-tshirt"></i>
+                        <p>No clothing items added yet</p>
+                        <button class="btn" onclick="openAddItemModal()">Add Your First Item</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date Modal -->
+        <div class="modal" id="dateModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Plan for <span id="modal-date">January 8, 2025</span></h2>
+                    <span class="close-modal" onclick="closeModal('dateModal')">&times;</span>
+                </div>
+                
+                <div class="form-group" id="event-section">
+                    <h3>Event Planning</h3>
+                    <input type="text" id="event-title" placeholder="Add an event for this day">
+                    <div class="form-actions">
+                        <button class="btn btn-outline" onclick="skipSection('event')">Skip</button>
+                        <button class="btn" onclick="nextSection('event', 'task')">Next</button>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="task-section" style="display: none;">
+                    <h3>Task Planning</h3>
+                    <input type="text" id="task-title" placeholder="Add a task for this day">
+                    <div class="form-actions">
+                        <button class="btn btn-outline" onclick="skipSection('task')">Skip</button>
+                        <button class="btn" onclick="nextSection('task', 'outfit')">Next</button>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="outfit-section" style="display: none;">
+                    <h3>Outfit Planning</h3>
+                    <div class="upload-btn" onclick="document.getElementById('outfit-upload').click()">
+                        <i class="fas fa-camera"></i> Upload Outfit Photo
+                    </div>
+                    <input type="file" id="outfit-upload" accept="image/*" style="display: none;">
+                    <input type="text" id="outfit-caption-input" placeholder="Outfit caption (e.g. Balletcore vibes 🎀)" style="margin-top: 10px;">
+                    <div class="form-actions">
+                        <button class="btn btn-outline" onclick="skipSection('outfit')">Skip</button>
+                        <button class="btn" onclick="saveDatePlan()">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Modal -->
+        <div class="modal" id="taskModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Add New Task</h2>
+                    <span class="close-modal" onclick="closeModal('taskModal')">&times;</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-title-input">Task Title</label>
+                    <input type="text" id="task-title-input" placeholder="What do you need to do?">
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-date-input">Date</label>
+                    <input type="date" id="task-date-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-time-input">Time (optional)</label>
+                    <input type="time" id="task-time-input">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-outline" onclick="closeModal('taskModal')">Cancel</button>
+                    <button class="btn" onclick="addTask()">Add Task</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outfit Modal -->
+        <div class="modal" id="outfitModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Plan Your Outfit</h2>
+                    <span class="close-modal" onclick="closeModal('outfitModal')">&times;</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="outfit-date-input">Date</label>
+                    <input type="date" id="outfit-date-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Outfit Photo</label>
+                    <div class="outfit-preview">
+                        <img id="outfit-preview-img" src="" alt="Outfit preview" style="display: none;">
+                        <p id="no-outfit-preview">No image uploaded</p>
+                    </div>
+                    <div class="upload-btn" onclick="document.getElementById('outfit-photo-upload').click()">
+                        <i class="fas fa-camera"></i> Choose Photo
+                    </div>
+                    <input type="file" id="outfit-photo-upload" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="outfit-caption-input-modal">Caption (optional)</label>
+                    <input type="text" id="outfit-caption-input-modal" placeholder="E.g. Balletcore vibes 🎀">
+                </div>
+
+                <div class="form-group">
+                    <label>Outfit Type</label>
+                    <select id="outfit-type">
+                        <option value="comfy">Comfy Outfit</option>
+                        <option value="chic">Chic Outfit</option>
+                        <option value="casual">Casual Outfit</option>
+                        <option value="formal">Formal Outfit</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-outline" onclick="closeModal('outfitModal')">Cancel</button>
+                    <button class="btn" onclick="saveOutfit()">Save Outfit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Item Modal -->
+        <div class="modal" id="addItemModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Add New Item</h2>
+                    <span class="close-modal" onclick="closeModal('addItemModal')">&times;</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" placeholder="e.g. Pink Sweater">
+                </div>
+                
+                <div class="form-group">
+                    <label for="item-category">Category</label>
+                    <select id="item-category">
+                        <option value="tops">Top</option>
+                        <option value="bottoms">Bottom</option>
+                        <option value="shoes">Shoes</option>
+                        <option value="accessories">Accessory</option>
+                        <option value="jewelry">Jewelry</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="item-color">Color</label>
+                    <input type="text" id="item-color" placeholder="e.g. Pink">
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Item Photo (optional)</label>
+                    <div class="upload-btn" onclick="document.getElementById('item-photo-upload').click()">
+                        <i class="fas fa-camera"></i> Choose Photo
+                    </div>
+                    <input type="file" id="item-photo-upload" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-outline" onclick="closeModal('addItemModal')">Cancel</button>
+                    <button class="btn" onclick="saveItem()">Save Item</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Modal -->
+        <div class="modal" id="eventModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Add New Event</h2>
+                    <span class="close-modal" onclick="closeModal('eventModal')">&times;</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-title-input">Event Title</label>
+                    <input type="text" id="event-title-input" placeholder="What's the event?">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-date-input">Date</label>
+                    <input type="date" id="event-date-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-time-input">Time (optional)</label>
+                    <input type="time" id="event-time-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-location">Location (optional)</label>
+                    <input type="text" id="event-location" placeholder="Where is the event?">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-outline" onclick="closeModal('eventModal')">Cancel</button>
+                    <button class="btn" onclick="saveEvent()">Save Event</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Birthday Modal -->
+        <div class="modal" id="birthdayModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Happy Birthday! 🎂</h2>
+                    <span class="close-modal" onclick="closeModal('birthdayModal')">&times;</span>
+                </div>
+                <div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-birthday-cake" style="font-size: 48px; color: var(--pink-darker); margin-bottom: 20px;"></i>
+                    <h3>Happy Birthday, angel! 💖</h3>
+                    <p>You're sparkling today ✨</p>
+                    <button class="btn" style="margin-top: 20px;" onclick="closeModal('birthdayModal')">Thank you!</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Made with 💖 | Mint Calendar 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data storage
+        let appData = {
+            tasks: [],
+            events: [],
+            outfits: [],
+            journalEntries: [],
+            moodEntries: [],
+            studySessions: [],
+            profile: {
+                name: "",
+                birthday: null,
+                avatar: {
+                    hairColor: "pink"
+                }
+            },
+            clothingItems: [],
+            timer: {
+                running: false,
+                timeLeft: 25 * 60, // 25 minutes in seconds
+                interval: null
+            }
+        };
+
+        // Current date tracking
+        let currentDate = new Date();
+        let currentView = "dashboard";
+        let selectedDate = new Date();
+        let selectedMood = null;
+        let currentOutfitCategory = "all";
+
+        // Initialize the app
+        function initApp() {
+            loadData();
+            setupEventListeners();
+            generateCalendar();
+            renderDashboard();
+            checkBirthday();
+            updateStats();
+            updateTimerDisplay();
+            renderStudySessions();
+            renderUpcomingEvents();
+            renderUpcomingTasks();
+            renderJournalEntries();
+            updateAvatarIcon();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('mintCalendarData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+            
+            // Initialize default clothing items if none exist
+            if (appData.clothingItems.length === 0) {
+                appData.clothingItems = [
+                    { id: 1, name: "Pink Sweater", category: "tops", color: "pink" },
+                    { id: 2, name: "White Jeans", category: "bottoms", color: "white" },
+                    { id: 3, name: "Comfy Sneakers", category: "shoes", color: "white" },
+                    { id: 4, name: "Pearl Necklace", category: "jewelry", color: "white" },
+                    { id: 5, name: "Silver Earrings", category: "jewelry", color: "silver" },
+                    { id: 6, name: "Black Skirt", category: "bottoms", color: "black" },
+                    { id: 7, name: "Ballet Flats", category: "shoes", color: "pink" },
+                    { id: 8, name: "Denim Jacket", category: "tops", color: "blue" }
+                ];
+                saveData();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('mintCalendarData', JSON.stringify(appData));
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Calendar navigation
+            document.getElementById('prev-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                generateCalendar();
+            });
+
+            document.getElementById('next-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                generateCalendar();
+            });
+
+            document.getElementById('calendar-prev-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                generateCalendar();
+            });
+
+            document.getElementById('calendar-next-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                generateCalendar();
+            });
+
+            // Timer controls
+            document.getElementById('start-timer').addEventListener('click', startTimer);
+            document.getElementById('pause-timer').addEventListener('click', pauseTimer);
+            document.getElementById('reset-timer').addEventListener('click', resetTimer);
+
+            // File upload handling
+            document.getElementById('outfit-photo-upload').addEventListener('change', handleOutfitUpload);
+            document.getElementById('outfit-upload').addEventListener('change', handleOutfitUpload);
+            document.getElementById('item-photo-upload').addEventListener('change', handleItemUpload);
+        }
+
+        // Switch between views
+        function switchView(view) {
+            document.querySelectorAll('.view').forEach(v => {
+                v.classList.remove('active');
+            });
+            
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.getElementById(view).classList.add('active');
+            
+            // Update the page title
+            document.title = `${view.charAt(0).toUpperCase() + view.slice(1)} - Mint Calendar`;
+            
+            // Special handling for different views
+            if (view === 'calendar') {
+                generateCalendar();
+            } else if (view === 'outfits') {
+                renderClothingItems();
+            } else if (view === 'tracker') {
+                renderStudySessions();
+            } else if (view === 'journal') {
+                renderJournalEntries();
+            } else if (view === 'tasks') {
+                renderUpcomingTasks();
+            } else if (view === 'events') {
+                renderUpcomingEvents();
+            }
+        }
+
+        // Update avatar icon in header
+        function updateAvatarIcon() {
+            const hairColor = appData.profile.avatar.hairColor || "pink";
+            const hairElement = document.querySelector('#header-avatar .avatar-icon-hair');
+            hairElement.style.backgroundColor = getColorValue(hairColor);
+        }
+
+        // Get color value from variable name
+        function getColorValue(colorName) {
+            const colorMap = {
+                'pink': '#FFD6E0',
+                'pinkdark': '#FFAEC0',
+                'pinkdarker': '#FF8A9B',
+                'lightpink': '#FFB6C1',
+                'blonde': '#FAF0BE',
+                'brown': '#8B4513',
+                'black': '#000000',
+                'ginger': '#FF7F50'
+            };
+            return colorMap[colorName] || '#FFD6E0';
+        }
+
+        // Change hair color
+        function changeHairColor(color) {
+            document.getElementById('avatar-hair').style.backgroundColor = getColorValue(color);
+            document.querySelector('#user-avatar .avatar-hair').style.backgroundColor = getColorValue(color);
+            appData.profile.avatar.hairColor = color;
+            updateAvatarIcon();
+            saveData();
+        }
+
+        // Change outfit category
+        function changeOutfitCategory(category) {
+            currentOutfitCategory = category;
+            document.querySelectorAll('.outfit-category').forEach(c => {
+                c.classList.remove('active');
+            });
+            document.querySelector(`.outfit-category[data-category="${category}"]`).classList.add('active');
+            renderClothingItems();
+        }
+
+        // Select mood
+        function selectMood(mood, element) {
+            selectedMood = mood;
+            document.querySelectorAll('.mood-bar').forEach(b => {
+                b.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            // Save mood entry
+            saveMoodEntry(selectedMood);
+        }
+
+        // Generate calendar
+        function generateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            
+            document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+            document.getElementById('calendar-view-month').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDay = firstDay.getDay();
+            
+            const calendarDays = document.getElementById('calendar-days');
+            const calendarViewDays = document.getElementById('calendar-view-days');
+            
+            calendarDays.innerHTML = '';
+            calendarViewDays.innerHTML = '';
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.classList.add('calendar-day', 'other-month');
+                calendarDays.appendChild(emptyDay);
+                calendarViewDays.appendChild(emptyDay.cloneNode(true));
+            }
+            
+            // Add cells for each day of the month
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayDate = new Date(year, month, i);
+                dayDate.setHours(0, 0, 0, 0);
+                
+                const dayElement = document.createElement('div');
+                dayElement.classList.add('calendar-day');
+                
+                if (dayDate.getTime() === today.getTime()) {
+                    dayElement.classList.add('current-day');
+                }
+                
+                const dayHeader = document.createElement('div');
+                dayHeader.classList.add('day-header');
+                
+                const dayNumber = document.createElement('span');
+                dayNumber.classList.add('day-number');
+                dayNumber.textContent = i;
+                
+                dayHeader.appendChild(dayNumber);
+                
+                // Add indicators for events, tasks, and outfits
+                const hasEvent = appData.events.some(event => {
+                    const eventDate = new Date(event.date);
+                    eventDate.setHours(0, 0, 0, 0);
+                    return eventDate.getTime() === dayDate.getTime();
+                });
+                
+                const hasTask = appData.tasks.some(task => {
+                    const taskDate = new Date(task.date);
+                    taskDate.setHours(0, 0, 0, 0);
+                    return taskDate.getTime() === dayDate.getTime() && !task.completed;
+                });
+                
+                const hasOutfit = appData.outfits.some(outfit => {
+                    const outfitDate = new Date(outfit.date);
+                    outfitDate.setHours(0, 0, 0, 0);
+                    return outfitDate.getTime() === dayDate.getTime();
+                });
+                
+                if (hasEvent) {
+                    const eventIcon = document.createElement('i');
+                    eventIcon.classList.add('fas', 'fa-star');
+                    eventIcon.style.color = 'var(--pink-light)';
+                    dayHeader.appendChild(eventIcon);
+                    
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('day-indicator', 'has-event');
+                    dayElement.appendChild(indicator);
+                }
+                
+                if (hasTask) {
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('day-indicator', 'has-task');
+                    indicator.style.left = hasEvent ? '40%' : '50%';
+                    dayElement.appendChild(indicator);
+                }
+                
+                if (hasOutfit) {
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('day-indicator', 'has-outfit');
+                    indicator.style.left = (hasEvent && hasTask) ? '60%' : (hasEvent || hasTask) ? '40%' : '50%';
+                    dayElement.appendChild(indicator);
+                }
+                
+                dayElement.appendChild(dayHeader);
+                
+                // Add event listeners
+                dayElement.addEventListener('click', () => {
+                    selectedDate = dayDate;
+                    openDateModal(selectedDate);
+                });
+                
+                calendarDays.appendChild(dayElement);
+                calendarViewDays.appendChild(dayElement.cloneNode(true));
+            }
+        }
+
+        // Render dashboard
+        function renderDashboard() {
+            renderTasks();
+            updateOutfitPreview();
+            loadJournalPrompt();
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const todaysTasks = appData.tasks.filter(task => {
+                const taskDate = new Date(task.date);
+                taskDate.setHours(0, 0, 0, 0);
+                return taskDate.getTime() === today.getTime();
+            });
+            
+            if (todaysTasks.length === 0) {
+                taskList.innerHTML = '<p>No tasks for today</p>';
+                return;
+            }
+            
+            todaysTasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.classList.add('task-item');
+                
+                const taskContent = document.createElement('div');
+                taskContent.classList.add('task-content');
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.classList.add('task-checkbox');
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => {
+                    task.completed = checkbox.checked;
+                    if (task.completed) {
+                        createSparkles(taskItem);
+                        setTimeout(() => {
+                            alert('Yay! Task completed! ✨💖');
+                        }, 300);
+                    }
+                    saveData();
+                    renderTasks();
+                });
+                
+                const taskText = document.createElement('span');
+                taskText.textContent = task.title;
+                if (task.completed) {
+                    taskText.classList.add('completed');
+                }
+                
+                taskContent.appendChild(checkbox);
+                taskContent.appendChild(taskText);
+                
+                const taskActions = document.createElement('div');
+                taskActions.classList.add('task-actions');
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteBtn.addEventListener('click', () => {
+                    appData.tasks = appData.tasks.filter(t => t.id !== task.id);
+                    saveData();
+                    renderTasks();
+                });
+                
+                taskActions.appendChild(deleteBtn);
+                
+                taskItem.appendChild(taskContent);
+                taskItem.appendChild(taskActions);
+                
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        // Render upcoming tasks
+        function renderUpcomingTasks() {
+            const tasksList = document.getElementById('upcoming-tasks-list');
+            tasksList.innerHTML = '';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const threeDaysLater = new Date(today);
+            threeDaysLater.setDate(threeDaysLater.getDate() + 3);
+            
+            const upcomingTasks = appData.tasks.filter(task => {
+                const taskDate = new Date(task.date);
+                taskDate.setHours(0, 0, 0, 0);
+                return taskDate >= today && taskDate <= threeDaysLater && !task.completed;
+            });
+            
+            if (upcomingTasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <p>No upcoming tasks</p>
+                        <button class="btn" onclick="openTaskModal()">Add Your First Task</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            upcomingTasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.classList.add('task-item');
+                
+                const taskContent = document.createElement('div');
+                taskContent.classList.add('task-content');
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.classList.add('task-checkbox');
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => {
+                    task.completed = checkbox.checked;
+                    if (task.completed) {
+                        createSparkles(taskItem);
+                        setTimeout(() => {
+                            alert('Yay! Task completed! ✨💖');
+                        }, 300);
+                    }
+                    saveData();
+                    renderUpcomingTasks();
+                });
+                
+                const taskText = document.createElement('span');
+                taskText.textContent = task.title;
+                if (task.completed) {
+                    taskText.classList.add('completed');
+                }
+                
+                const taskDate = new Date(task.date);
+                const dateStr = taskDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = ` - ${dateStr}`;
+                dateSpan.style.color = 'var(--pink-darker)';
+                dateSpan.style.fontSize = '14px';
+                
+                taskContent.appendChild(checkbox);
+                taskContent.appendChild(taskText);
+                taskContent.appendChild(dateSpan);
+                
+                const taskActions = document.createElement('div');
+                taskActions.classList.add('task-actions');
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteBtn.addEventListener('click', () => {
+                    appData.tasks = appData.tasks.filter(t => t.id !== task.id);
+                    saveData();
+                    renderUpcomingTasks();
+                });
+                
+                taskActions.appendChild(deleteBtn);
+                
+                taskItem.appendChild(taskContent);
+                taskItem.appendChild(taskActions);
+                
+                tasksList.appendChild(taskItem);
+            });
+        }
+
+        // Render upcoming events
+        function renderUpcomingEvents() {
+            const eventsList = document.getElementById('all-events-list');
+            eventsList.innerHTML = '';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const upcomingEvents = appData.events.filter(event => {
+                const eventDate = new Date(event.date);
+                return eventDate >= today;
+            }).sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            if (upcomingEvents.length === 0) {
+                eventsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>No events scheduled</p>
+                        <button class="btn" onclick="openEventModal()">Add Your First Event</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            upcomingEvents.forEach(event => {
+                const eventItem = document.createElement('div');
+                eventItem.classList.add('event-item');
+                
+                const eventDate = new Date(event.date);
+                const dateStr = eventDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+                
+                eventItem.innerHTML = `
+                    <div class="event-date">${dateStr}</div>
+                    <div>${event.title}</div>
+                `;
+                
+                eventsList.appendChild(eventItem);
+            });
+        }
+
+        // Render study sessions
+        function renderStudySessions() {
+            const sessionsContainer = document.getElementById('study-sessions');
+            sessionsContainer.innerHTML = '';
+            
+            if (appData.studySessions.length === 0) {
+                sessionsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book"></i>
+                        <p>No study sessions recorded yet</p>
+                        <p>Start the timer to begin tracking your study time</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Show recent sessions (last 7 days)
+            const recentSessions = appData.studySessions
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            recentSessions.forEach(session => {
+                const sessionElement = document.createElement('div');
+                sessionElement.classList.add('task-item');
+                
+                const sessionDate = new Date(session.date);
+                const dateStr = sessionDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                
+                sessionElement.innerHTML = `
+                    <div class="task-content">
+                        <span>${session.subject || 'General studying'}</span>
+                    </div>
+                    <div>${session.minutes} min on ${dateStr}</div>
+                `;
+                
+                sessionsContainer.appendChild(sessionElement);
+            });
+        }
+
+        // Render journal entries
+        function renderJournalEntries() {
+            const entriesContainer = document.getElementById('journal-entries-list');
+            entriesContainer.innerHTML = '';
+            
+            if (appData.journalEntries.length === 0) {
+                entriesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <p>No journal entries yet</p>
+                        <p>Write your first entry above</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Show recent entries
+            const recentEntries = appData.journalEntries
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            recentEntries.forEach(entry => {
+                const entryElement = document.createElement('div');
+                entryElement.classList.add('journal-entry');
+                
+                const entryDate = new Date(entry.date);
+                const dateStr = entryDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+                
+                entryElement.innerHTML = `
+                    <div class="journal-date">${dateStr}</div>
+                    <div>${entry.text}</div>
+                `;
+                
+                entriesContainer.appendChild(entryElement);
+            });
+        }
+
+        // Render clothing items
+        function renderClothingItems() {
+            const clothingGrid = document.getElementById('clothing-items');
+            clothingGrid.innerHTML = '';
+            
+            let itemsToShow = [];
+            
+            if (currentOutfitCategory === 'all') {
+                itemsToShow = appData.clothingItems;
+            } else if (currentOutfitCategory === 'outfits') {
+                itemsToShow = appData.outfits;
+            } else {
+                itemsToShow = appData.clothingItems.filter(item => item.category === currentOutfitCategory);
+            }
+            
+            if (itemsToShow.length === 0) {
+                clothingGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tshirt"></i>
+                        <p>No clothing items added yet</p>
+                        <button class="btn" onclick="openAddItemModal()">Add Your First Item</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            itemsToShow.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('clothing-item');
+                
+                const icon = document.createElement('i');
+                
+                if (item.category === 'tops') {
+                    icon.classList.add('fas', 'fa-tshirt');
+                } else if (item.category === 'bottoms') {
+                    icon.classList.add('fas', 'fa-vest');
+                } else if (item.category === 'shoes') {
+                    icon.classList.add('fas', 'fa-shoe-prints');
+                } else if (item.category === 'accessories' || item.category === 'jewelry') {
+                    icon.classList.add('fas', 'fa-gem');
+                } else {
+                    icon.classList.add('fas', 'fa-tshirt');
+                }
+                
+                const name = document.createElement('p');
+                name.textContent = item.name || 'Unnamed Outfit';
+                
+                // Add delete button for custom items
+                if (item.category !== 'outfits') {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.classList.add('delete-item');
+                    deleteBtn.innerHTML = '×';
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteClothingItem(item.id);
+                    });
+                    itemElement.appendChild(deleteBtn);
+                }
+                
+                itemElement.appendChild(icon);
+                itemElement.appendChild(name);
+                
+                clothingGrid.appendChild(itemElement);
+            });
+        }
+
+        // Update outfit preview
+        function updateOutfitPreview() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const todaysOutfit = appData.outfits.find(outfit => {
+                const outfitDate = new Date(outfit.date);
+                outfitDate.setHours(0, 0, 0, 0);
+                return outfitDate.getTime() === today.getTime();
+            });
+            
+            const outfitImage = document.getElementById('outfit-image');
+            const noOutfitMessage = document.getElementById('no-outfit-message');
+            const outfitCaption = document.getElementById('outfit-caption');
+            
+            if (todaysOutfit) {
+                if (todaysOutfit.image) {
+                    outfitImage.src = todaysOutfit.image;
+                    outfitImage.style.display = 'block';
+                    noOutfitMessage.style.display = 'none';
+                } else {
+                    outfitImage.style.display = 'none';
+                    noOutfitMessage.style.display = 'block';
+                }
+                outfitCaption.innerHTML = `<i>"${todaysOutfit.caption || 'No caption'}"</i>`;
+            } else {
+                outfitImage.style.display = 'none';
+                noOutfitMessage.style.display = 'block';
+                outfitCaption.innerHTML = '<i>"No outfit planned"</i>';
+            }
+        }
+
+        // Load journal prompt
+        function loadJournalPrompt() {
+            const prompts = [
+                "What's one thing that made you smile today?",
+                "Which subject feels hardest right now?",
+                "What are you grateful for today?",
+                "What's a small victory you had today?",
+                "How could you make tomorrow even better?"
+            ];
+            
+            const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+            document.getElementById('daily-prompt').textContent = randomPrompt;
+        }
+
+        // Update statistics
+        function updateStats() {
+            // Study hours
+            const thisWeekHours = calculateStudyHoursThisWeek();
+            document.getElementById('study-hours').textContent = thisWeekHours;
+            
+            // Most worn color
+            const colorStats = calculateColorStats();
+            if (colorStats.mostWorn) {
+                document.getElementById('most-worn-color').textContent = colorStats.mostWorn;
+                document.getElementById('color-percentage').textContent = `${colorStats.percentage}% of outfits`;
+            }
+            
+            // Average mood
+            const moodStats = calculateMoodStats();
+            if (moodStats.averageMood) {
+                document.getElementById('average-mood').textContent = moodStats.averageMood;
+                document.getElementById('mood-context').textContent = moodStats.context;
+            }
+            
+            // Productive outfit
+            const outfitStats = calculateOutfitStats();
+            if (outfitStats.productiveOutfit) {
+                document.getElementById('productive-outfit').textContent = outfitStats.productiveOutfit;
+                document.getElementById('outfit-context').textContent = outfitStats.context;
+            }
+        }
+
+        // Calculate study hours for the week
+        function calculateStudyHoursThisWeek() {
+            // Calculate based on study sessions
+            const now = new Date();
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+            
+            const weekSessions = appData.studySessions.filter(session => {
+                const sessionDate = new Date(session.date);
+                return sessionDate >= weekStart;
+            });
+            
+            const totalMinutes = weekSessions.reduce((total, session) => total + session.minutes, 0);
+            return (totalMinutes / 60).toFixed(1);
+        }
+
+        // Calculate color statistics
+        function calculateColorStats() {
+            if (appData.outfits.length === 0) {
+                return {};
+            }
+            
+            // This would normally analyze outfit colors
+            // For demo purposes, return mock data
+            return {
+                mostWorn: "Pink",
+                percentage: 35
+            };
+        }
+
+        // Calculate mood statistics
+        function calculateMoodStats() {
+            if (appData.moodEntries.length === 0) {
+                return {};
+            }
+            
+            // This would normally analyze mood data
+            // For demo purposes, return mock data
+            return {
+                averageMood: "Happy",
+                context: "When studying 2+ hours"
+            };
+        }
+
+        // Calculate outfit statistics
+        function calculateOutfitStats() {
+            if (appData.outfits.length === 0) {
+                return {};
+            }
+            
+            // This would normally analyze outfit data
+            // For demo purposes, return mock data
+            return {
+                productiveOutfit: "Comfy Chic",
+                context: "For study sessions"
+            };
+        }
+
+        // Check if it's the user's birthday
+        function checkBirthday() {
+            if (!appData.profile.birthday) return;
+            
+            const today = new Date();
+            const birthday = new Date(appData.profile.birthday);
+            
+            if (today.getMonth() === birthday.getMonth() && today.getDate() === birthday.getDate()) {
+                // It's the user's birthday!
+                showBirthdayCelebration();
+            }
+        }
+
+        // Show birthday celebration
+        function showBirthdayCelebration() {
+            // Create confetti
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = `var(--${['pink', 'pinkdark', 'pinkdarker'][Math.floor(Math.random() * 3)]})`;
+                confetti.style.animationDelay = `${Math.random() * 5}s`;
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+            
+            // Show birthday modal
+            setTimeout(() => {
+                openModal('birthdayModal');
+            }, 1000);
+        }
+
+        // Open modal
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Open date modal
+        function openDateModal(date) {
+            selectedDate = date;
+            const formattedDate = formatDate(date);
+            document.getElementById('modal-date').textContent = formattedDate;
+            openModal('dateModal');
+        }
+
+        // Open task modal
+        function openTaskModal() {
+            document.getElementById('task-date-input').valueAsDate = new Date();
+            openModal('taskModal');
+        }
+
+        // Open outfit modal
+        function openOutfitModal() {
+            document.getElementById('outfit-date-input').valueAsDate = new Date();
+            openModal('outfitModal');
+        }
+
+        // Open add item modal
+        function openAddItemModal() {
+            openModal('addItemModal');
+        }
+
+        // Open event modal
+        function openEventModal() {
+            document.getElementById('event-date-input').valueAsDate = new Date();
+            openModal('eventModal');
+        }
+
+        // Handle outfit upload
+        function handleOutfitUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = document.getElementById('outfit-preview-img');
+                    img.src = event.target.result;
+                    img.style.display = 'block';
+                    document.getElementById('no-outfit-preview').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle item upload
+        function handleItemUpload(e) {
+            // This would handle item image upload
+            // Currently just a placeholder
+            console.log('Item upload handler');
+        }
+
+        // Save mood entry
+        function saveMoodEntry(mood) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Remove any existing mood entry for today
+            appData.moodEntries = appData.moodEntries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                entryDate.setHours(0, 0, 0, 0);
+                return entryDate.getTime() !== today.getTime();
+            });
+            
+            // Add new mood entry
+            appData.moodEntries.push({
+                date: today.toISOString(),
+                mood: mood
+            });
+            
+            saveData();
+            updateStats();
+        }
+
+        // Save journal entry
+        function saveJournalEntry() {
+            const text = document.getElementById('journal-entry').value;
+            if (!text) return;
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Remove any existing journal entry for today
+            appData.journalEntries = appData.journalEntries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                entryDate.setHours(0, 0, 0, 0);
+                return entryDate.getTime() !== today.getTime();
+            });
+            
+            // Add new journal entry
+            appData.journalEntries.push({
+                date: today.toISOString(),
+                text: text
+            });
+            
+            document.getElementById('journal-entry').value = '';
+            saveData();
+        }
+
+        // Save journal entry from full journal view
+        function saveJournalEntryFull() {
+            const text = document.getElementById('journal-entry-full').value;
+            if (!text) return;
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Remove any existing journal entry for today
+            appData.journalEntries = appData.journalEntries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                entryDate.setHours(0, 0, 0, 0);
+                return entryDate.getTime() !== today.getTime();
+            });
+            
+            // Add new journal entry
+            appData.journalEntries.push({
+                date: today.toISOString(),
+                text: text
+            });
+            
+            document.getElementById('journal-entry-full').value = '';
+            saveData();
+            renderJournalEntries();
+        }
+
+        // Save date plan
+        function saveDatePlan() {
+            const eventTitle = document.getElementById('event-title').value;
+            const taskTitle = document.getElementById('task-title').value;
+            const outfitCaption = document.getElementById('outfit-caption-input').value;
+            
+            if (eventTitle) {
+                // Save event
+                appData.events.push({
+                    date: selectedDate.toISOString(),
+                    title: eventTitle
+                });
+            }
+            
+            if (taskTitle) {
+                // Save task
+                appData.tasks.push({
+                    id: Date.now(),
+                    date: selectedDate.toISOString(),
+                    title: taskTitle,
+                    completed: false
+                });
+            }
+            
+            if (document.getElementById('outfit-preview-img').style.display === 'block') {
+                // Save outfit
+                const outfitImage = document.getElementById('outfit-preview-img').src;
+                
+                appData.outfits.push({
+                    date: selectedDate.toISOString(),
+                    image: outfitImage,
+                    caption: outfitCaption
+                });
+            }
+            
+            saveData();
+            generateCalendar();
+            renderDashboard();
+            closeModal('dateModal');
+        }
+
+        // Add task
+        function addTask() {
+            const title = document.getElementById('task-title-input').value;
+            const date = document.getElementById('task-date-input').valueAsDate;
+            const time = document.getElementById('task-time-input').value;
+            
+            if (!title) return;
+            
+            appData.tasks.push({
+                id: Date.now(),
+                date: date.toISOString(),
+                title: title,
+                time: time,
+                completed: false
+            });
+            
+            saveData();
+            renderTasks();
+            generateCalendar();
+            closeModal('taskModal');
+        }
+
+        // Save event
+        function saveEvent() {
+            const title = document.getElementById('event-title-input').value;
+            const date = document.getElementById('event-date-input').valueAsDate;
+            const time = document.getElementById('event-time-input').value;
+            const location = document.getElementById('event-location').value;
+            
+            if (!title) return;
+            
+            appData.events.push({
+                id: Date.now(),
+                date: date.toISOString(),
+                title: title,
+                time: time,
+                location: location
+            });
+            
+            saveData();
+            generateCalendar();
+            closeModal('eventModal');
+        }
+
+        // Save outfit
+        function saveOutfit() {
+            const date = document.getElementById('outfit-date-input').valueAsDate;
+            const caption = document.getElementById('outfit-caption-input-modal').value;
+            const type = document.getElementById('outfit-type').value;
+            
+            if (document.getElementById('outfit-preview-img').style.display !== 'block') {
+                alert('Please upload an outfit photo');
+                return;
+            }
+            
+            const image = document.getElementById('outfit-preview-img').src;
+            
+            appData.outfits.push({
+                date: date.toISOString(),
+                image: image,
+                caption: caption,
+                type: type
+            });
+            
+            saveData();
+            updateOutfitPreview();
+            generateCalendar();
+            closeModal('outfitModal');
+        }
+
+        // Save item
+        function saveItem() {
+            const name = document.getElementById('item-name').value;
+            const category = document.getElementById('item-category').value;
+            const color = document.getElementById('item-color').value;
+            
+            if (!name) {
+                alert('Please enter an item name');
+                return;
+            }
+            
+            appData.clothingItems.push({
+                id: Date.now(),
+                name: name,
+                category: category,
+                color: color
+            });
+            
+            saveData();
+            renderClothingItems();
+            closeModal('addItemModal');
+        }
+
+        // Delete clothing item
+        function deleteClothingItem(id) {
+            appData.clothingItems = appData.clothingItems.filter(item => item.id !== id);
+            saveData();
+            renderClothingItems();
+        }
+
+        // Save profile
+        function saveProfile() {
+            const name = document.getElementById('profile-name').value;
+            const birthday = document.getElementById('profile-birthday').value;
+            
+            appData.profile.name = name;
+            appData.profile.birthday = birthday;
+            
+            saveData();
+            checkBirthday();
+            alert('Profile saved successfully!');
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (appData.timer.running) return;
+            
+            appData.timer.running = true;
+            appData.timer.interval = setInterval(() => {
+                appData.timer.timeLeft--;
+                updateTimerDisplay();
+                
+                if (appData.timer.timeLeft <= 0) {
+                    pauseTimer();
+                    alert('Study session completed! 🎉');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!appData.timer.running) return;
+            
+            appData.timer.running = false;
+            clearInterval(appData.timer.interval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            appData.timer.timeLeft = 25 * 60; // 25 minutes
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(appData.timer.timeLeft / 60);
+            const seconds = appData.timer.timeLeft % 60;
+            document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Log study session
+        function logStudySession() {
+            const subject = document.getElementById('study-subject').value;
+            const minutes = 25 - Math.floor(appData.timer.timeLeft / 60);
+            
+            if (minutes <= 0) {
+                alert('Please study for at least a minute before logging');
+                return;
+            }
+            
+            appData.studySessions.push({
+                date: new Date().toISOString(),
+                subject: subject || 'General studying',
+                minutes: minutes
+            });
+            
+            saveData();
+            updateStats();
+            renderStudySessions();
+            resetTimer();
+            document.getElementById('study-subject').value = '';
+            
+            alert(`Study session logged: ${minutes} minutes of ${subject || 'studying'}!`);
+        }
+
+        // Format date
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        // Create sparkles animation
+        function createSparkles(element) {
+            for (let i = 0; i < 10; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.innerHTML = '✨';
+                sparkle.style.left = (Math.random() * 100) + '%';
+                sparkle.style.top = (Math.random() * 100) + '%';
+                sparkle.style.setProperty('--tx', (Math.random() * 100 - 50) + 'px');
+                sparkle.style.setProperty('--ty', (Math.random() * -50 - 20) + 'px');
+                sparkle.style.animation = `sparkleAnimation ${0.5 + Math.random() * 0.5}s forwards`;
+                element.appendChild(sparkle);
+                
+                setTimeout(() => {
+                    sparkle.remove();
+                }, 1000);
+            }
+        }
+
+        // Section navigation in modals
+        function nextSection(current, next) {
+            document.getElementById(`${current}-section`).style.display = 'none';
+            document.getElementById(`${next}-section`).style.display = 'block';
+        }
+
+        function skipSection(section) {
+            if (section === 'outfit') {
+                saveDatePlan();
+            } else {
+                nextSection(section, section === 'event' ? 'task' : 'outfit');
+            }
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
